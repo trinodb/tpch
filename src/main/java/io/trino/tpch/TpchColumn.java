@@ -13,6 +13,8 @@
  */
 package io.trino.tpch;
 
+import static java.util.Locale.ENGLISH;
+
 public interface TpchColumn<E extends TpchEntity>
 {
     String getColumnName();
@@ -29,10 +31,17 @@ public interface TpchColumn<E extends TpchEntity>
 
     int getDate(E entity);
 
-    String TPCH_COLUMN_VALID_PREFIX_REGEX = "(?i)^(p|ps|l|o|s|c|n|r)_";
-
     default String getSimplifiedColumnName()
     {
-        return getColumnName().replaceFirst(TPCH_COLUMN_VALID_PREFIX_REGEX, "");
+        return switch (getColumnName().substring(0, 2).toLowerCase(ENGLISH)) {
+            case "p_", "l_", "o_", "s_", "c_", "n_", "r_" -> getColumnName().substring(2);
+            case "ps" -> {
+                if (getColumnName().length() > 2 && getColumnName().charAt(2) == '_') {
+                    yield getColumnName().substring(3);
+                }
+                yield getColumnName();
+            }
+            default ->  getColumnName();
+        };
     }
 }
