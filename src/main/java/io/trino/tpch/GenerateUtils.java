@@ -163,11 +163,22 @@ public final class GenerateUtils
 
     public static String formatMoney(long value)
     {
+        return appendMoney(new StringBuilder(24), value).toString();
+    }
+
+    static StringBuilder appendMoney(StringBuilder builder, long value)
+    {
         checkArgument(value != Long.MIN_VALUE, "formatMoney(Long.MIN_VALUE) is not supported");
 
         long unsignedValue = abs(value);
         long remainder = unsignedValue % 100;
         long significant = unsignedValue / 100;
-        return (value < 0 ? "-" : "") + significant + "." + padWithZeros(remainder, 2);
+        if (value < 0) {
+            builder.append('-');
+        }
+        return builder.append(significant)
+                .append('.')
+                .append((char) ('0' + (remainder / 10)))
+                .append((char) ('0' + (remainder % 10)));
     }
 }

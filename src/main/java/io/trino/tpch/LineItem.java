@@ -13,9 +13,8 @@
  */
 package io.trino.tpch;
 
+import static io.trino.tpch.GenerateUtils.appendMoney;
 import static io.trino.tpch.GenerateUtils.formatDate;
-import static io.trino.tpch.GenerateUtils.formatMoney;
-import static io.trino.tpch.StringUtils.buildLine;
 import static java.util.Objects.requireNonNull;
 
 public record LineItem(
@@ -65,22 +64,24 @@ public record LineItem(
     @Override
     public String toLine()
     {
-        return buildLine(
-                orderKey,
-                partKey,
-                supplierKey,
-                lineNumber,
-                quantity,
-                formatMoney(extendedPriceInCents),
-                formatMoney(discountPercent),
-                formatMoney(taxPercent),
-                returnFlag,
-                status,
-                formatDate(shipDate),
-                formatDate(commitDate),
-                formatDate(receiptDate),
-                shipInstructions,
-                shipMode,
-                comment);
+        StringBuilder builder = new StringBuilder(192)
+                .append(orderKey).append('|')
+                .append(partKey).append('|')
+                .append(supplierKey).append('|')
+                .append(lineNumber).append('|')
+                .append(quantity).append('|');
+        appendMoney(builder, extendedPriceInCents).append('|');
+        appendMoney(builder, discountPercent).append('|');
+        appendMoney(builder, taxPercent).append('|');
+        return builder
+                .append(returnFlag).append('|')
+                .append(status).append('|')
+                .append(formatDate(shipDate)).append('|')
+                .append(formatDate(commitDate)).append('|')
+                .append(formatDate(receiptDate)).append('|')
+                .append(shipInstructions).append('|')
+                .append(shipMode).append('|')
+                .append(comment).append('|')
+                .toString();
     }
 }

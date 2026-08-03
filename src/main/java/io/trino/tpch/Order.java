@@ -13,9 +13,8 @@
  */
 package io.trino.tpch;
 
+import static io.trino.tpch.GenerateUtils.appendMoney;
 import static io.trino.tpch.GenerateUtils.formatDate;
-import static io.trino.tpch.GenerateUtils.formatMoney;
-import static io.trino.tpch.StringUtils.buildLine;
 import static java.util.Objects.requireNonNull;
 
 public record Order(
@@ -46,15 +45,17 @@ public record Order(
     @Override
     public String toLine()
     {
-        return buildLine(
-                orderKey,
-                customerKey,
-                orderStatus,
-                formatMoney(totalPriceInCents),
-                formatDate(orderDate),
-                orderPriority,
-                clerk,
-                shipPriority,
-                comment);
+        StringBuilder builder = new StringBuilder(224)
+                .append(orderKey).append('|')
+                .append(customerKey).append('|')
+                .append(orderStatus).append('|');
+        appendMoney(builder, totalPriceInCents).append('|');
+        return builder
+                .append(formatDate(orderDate)).append('|')
+                .append(orderPriority).append('|')
+                .append(clerk).append('|')
+                .append(shipPriority).append('|')
+                .append(comment).append('|')
+                .toString();
     }
 }

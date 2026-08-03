@@ -13,8 +13,7 @@
  */
 package io.trino.tpch;
 
-import static io.trino.tpch.GenerateUtils.formatMoney;
-import static io.trino.tpch.StringUtils.buildLine;
+import static io.trino.tpch.GenerateUtils.appendMoney;
 import static java.util.Objects.requireNonNull;
 
 public record Customer(
@@ -46,6 +45,16 @@ public record Customer(
     @Override
     public String toLine()
     {
-        return buildLine(customerKey, name, address, nationKey, phone, formatMoney(accountBalanceInCents), marketSegment, comment);
+        StringBuilder builder = new StringBuilder(256)
+                .append(customerKey).append('|')
+                .append(name).append('|')
+                .append(address).append('|')
+                .append(nationKey).append('|')
+                .append(phone).append('|');
+        appendMoney(builder, accountBalanceInCents).append('|');
+        return builder
+                .append(marketSegment).append('|')
+                .append(comment).append('|')
+                .toString();
     }
 }

@@ -13,8 +13,7 @@
  */
 package io.trino.tpch;
 
-import static io.trino.tpch.GenerateUtils.formatMoney;
-import static io.trino.tpch.StringUtils.buildLine;
+import static io.trino.tpch.GenerateUtils.appendMoney;
 import static java.util.Objects.requireNonNull;
 
 public record Supplier(
@@ -44,13 +43,15 @@ public record Supplier(
     @Override
     public String toLine()
     {
-        return buildLine(
-                supplierKey,
-                name,
-                address,
-                nationKey,
-                phone,
-                formatMoney(accountBalanceInCents),
-                comment);
+        StringBuilder builder = new StringBuilder(224)
+                .append(supplierKey).append('|')
+                .append(name).append('|')
+                .append(address).append('|')
+                .append(nationKey).append('|')
+                .append(phone).append('|');
+        appendMoney(builder, accountBalanceInCents).append('|');
+        return builder
+                .append(comment).append('|')
+                .toString();
     }
 }
