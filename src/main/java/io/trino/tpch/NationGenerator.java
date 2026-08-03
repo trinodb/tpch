@@ -66,7 +66,8 @@ public class NationGenerator
                 return endOfData();
             }
 
-            Nation nation = new Nation(index,
+            Nation nation = new Nation(
+                    index,
                     index,
                     nations.getValueSlice(index),
                     nations.getWeight(index),

@@ -20,7 +20,6 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.function.Supplier;
 import java.util.logging.Logger;
 
-import static java.lang.String.format;
 import static java.util.Objects.requireNonNull;
 import static java.util.concurrent.TimeUnit.SECONDS;
 
@@ -48,11 +47,11 @@ final class SharingTextPoolSupplier
         TextPool textPool = shared.get();
         if (textPool == null) {
             TextPool newTextPool = loader.get();
-            log.fine(() -> format("Loaded TextPool %s", Integer.toHexString(System.identityHashCode(newTextPool))));
+            log.fine(() -> "Loaded TextPool %s".formatted(Integer.toHexString(System.identityHashCode(newTextPool))));
             shared = new SoftReference<>(newTextPool);
             executor.schedule(
                     () -> {
-                        log.fine(() -> format("Releasing strong reference to TextPool %s", Integer.toHexString(System.identityHashCode(newTextPool))));
+                        log.fine(() -> "Releasing strong reference to TextPool %s".formatted(Integer.toHexString(System.identityHashCode(newTextPool))));
                     },
                     // Creating new TextPool takes under a second on a modern laptop.
                     10,

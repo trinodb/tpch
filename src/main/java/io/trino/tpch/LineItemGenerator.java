@@ -254,7 +254,8 @@ public class LineItemGenerator
             Slice shipMode = shipModeRandom.nextValue();
             Slice comment = commentRandom.nextValue();
 
-            return new LineItem(orderIndex,
+            return new LineItem(
+                    orderIndex,
                     orderKey,
                     partKey,
                     supplierKey,

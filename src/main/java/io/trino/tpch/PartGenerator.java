@@ -165,7 +165,8 @@ public class PartGenerator
             int manufacturer = manufacturerRandom.nextValue();
             int brand = brandRandom.nextValue();
 
-            return new Part(partKey,
+            return new Part(
+                    partKey,
                     partKey,
                     name,
                     MANUFACTURERS[manufacturer],

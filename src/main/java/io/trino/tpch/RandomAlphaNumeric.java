@@ -52,7 +52,7 @@ public class RandomAlphaNumeric
             if (i % 5 == 0) {
                 charIndex = nextInt(0, Integer.MAX_VALUE);
             }
-            buffer[i] = ALPHA_NUMERIC[(int) (charIndex & 0x3f)];
+            buffer[i] = ALPHA_NUMERIC[(int) (charIndex & 0x3F)];
             charIndex >>= 6;
         }
 

@@ -13,7 +13,6 @@
  */
 package io.trino.tpch;
 
-import com.google.common.base.Joiner;
 import io.airlift.slice.Slice;
 import io.airlift.slice.Slices;
 
@@ -22,19 +21,11 @@ import static java.lang.Math.max;
 
 public class StringUtils
 {
-    private static final Character COLUMN_SEPARATOR = '|';
-    private static final Joiner LINE_JOINER = Joiner.on(COLUMN_SEPARATOR);
-
     private StringUtils() {}
 
     public static String padWithZeros(long value, int length)
     {
         return padStart(Long.toString(value), length, '0');
-    }
-
-    public static String buildLine(Object... values)
-    {
-        return LINE_JOINER.join(values) + COLUMN_SEPARATOR;
     }
 
     /**

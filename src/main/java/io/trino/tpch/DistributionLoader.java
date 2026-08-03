@@ -55,6 +55,7 @@ public final class DistributionLoader
                 checkState(count == weights.size(),
                         "Expected %d entries in distribution %s, but only %d entries were found",
                         count,
+                        name,
                         weights.size());
                 return new Distribution(name, weights);
             }
@@ -71,7 +72,7 @@ public final class DistributionLoader
                 weight = Integer.parseInt(parts.get(1));
             }
             catch (NumberFormatException e) {
-                throw new IllegalStateException(String.format("Invalid distribution %s: invalid weight on line %s", name, line));
+                throw new IllegalStateException("Invalid distribution %s: invalid weight on line %s".formatted(name, line));
             }
 
             if (value.equalsIgnoreCase("count")) {
@@ -81,7 +82,7 @@ public final class DistributionLoader
                 members.put(value, weight);
             }
         }
-        throw new IllegalStateException(String.format("Invalid distribution %s: no end statement", name));
+        throw new IllegalStateException("Invalid distribution %s: no end statement".formatted(name));
     }
 
     private static boolean isEnd(String name, String line)
@@ -89,7 +90,9 @@ public final class DistributionLoader
         List<String> parts = ImmutableList.copyOf(Splitter.on(whitespace()).omitEmptyStrings().split(line));
         if (parts.get(0).equalsIgnoreCase("END")) {
             checkState(parts.size() == 2 && parts.get(1).equalsIgnoreCase(name),
-                    "Expected end statement be 'END %s', but was '%s'", name, line);
+                    "Expected end statement to be 'END %s', but was '%s'",
+                    name,
+                    line);
             return true;
         }
         return false;

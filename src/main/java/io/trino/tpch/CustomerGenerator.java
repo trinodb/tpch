@@ -126,7 +126,8 @@ public class CustomerGenerator
         {
             long nationKey = nationKeyRandom.nextValue();
 
-            return new Customer(customerKey,
+            return new Customer(
+                    customerKey,
                     customerKey,
                     keyedName("Customer#", customerKey, 9),
                     addressRandom.nextValue(),

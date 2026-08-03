@@ -177,7 +177,8 @@ public class SupplierGenerator
 
             long nationKey = nationKeyRandom.nextValue();
 
-            return new Supplier(supplierKey,
+            return new Supplier(
+                    supplierKey,
                     supplierKey,
                     keyedName("Supplier#", supplierKey, 9),
                     addressRandom.nextValue(),

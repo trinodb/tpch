@@ -23,7 +23,14 @@ import io.airlift.slice.Slice;
  * callers retaining values should copy them to avoid pinning the pool.
  */
 public sealed interface TpchEntity
-        permits Customer, LineItem, Nation, Order, Part, PartSupplier, Region, Supplier
+        permits Customer,
+                LineItem,
+                Nation,
+                Order,
+                Part,
+                PartSupplier,
+                Region,
+                Supplier
 {
     long rowNumber();
 
