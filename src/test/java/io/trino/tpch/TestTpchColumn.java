@@ -15,7 +15,7 @@ package io.trino.tpch;
 
 import com.google.common.base.Splitter;
 import io.airlift.slice.Slices;
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -23,12 +23,9 @@ import java.util.stream.Stream;
 
 import static io.trino.tpch.GenerateUtils.formatDate;
 import static io.trino.tpch.GenerateUtils.formatMoney;
-import static java.lang.String.format;
 import static java.util.Arrays.asList;
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertFalse;
-import static org.testng.Assert.assertThrows;
-import static org.testng.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class TestTpchColumn
 {
@@ -37,16 +34,17 @@ public class TestTpchColumn
     {
         forEachTpchColumn(column -> {
             String columnName = column.getColumnName();
-            assertTrue(hasValidColumnPrefix(columnName),
-                    format("Invalid column name prefix for column %s (%s)", column, columnName));
+            assertThat(hasValidColumnPrefix(columnName))
+                    .as("Invalid column name prefix for column %s (%s)", column, columnName)
+                    .isTrue();
         });
     }
 
     @Test
     public void testForbidsInvalidTpchPrefixes()
     {
-        assertFalse(hasValidColumnPrefix("order"));
-        assertFalse(hasValidColumnPrefix("z_order"));
+        assertThat(hasValidColumnPrefix("order")).isFalse();
+        assertThat(hasValidColumnPrefix("z_order")).isFalse();
     }
 
     @Test
@@ -63,34 +61,41 @@ public class TestTpchColumn
         int rowCount = 0;
         for (E entity : table.createGenerator(0.01, 1, 1)) {
             List<String> fields = Splitter.on('|').splitToList(entity.toLine().toStringUtf8());
-            assertEquals(fields.size(), columns.size() + 1);
-            assertEquals(fields.getLast(), "");
+            assertThat(fields).hasSize(columns.size() + 1);
+            assertThat(fields.getLast()).isEmpty();
 
             for (int i = 0; i < columns.size(); i++) {
                 TpchColumn<E> column = columns.get(i);
                 String expected = fields.get(i);
                 switch (column.getType().getBase()) {
-                    case IDENTIFIER -> assertEquals(Long.toString(column.getIdentifier(entity)), expected,
-                            format("%s.%s", table.getTableName(), column.getColumnName()));
-                    case INTEGER -> assertEquals(Integer.toString(column.getInteger(entity)), expected,
-                            format("%s.%s", table.getTableName(), column.getColumnName()));
+                    case IDENTIFIER -> assertThat(Long.toString(column.getIdentifier(entity)))
+                            .as("%s.%s", table.getTableName(), column.getColumnName())
+                            .isEqualTo(expected);
+                    case INTEGER -> assertThat(Integer.toString(column.getInteger(entity)))
+                            .as("%s.%s", table.getTableName(), column.getColumnName())
+                            .isEqualTo(expected);
                     case DOUBLE -> {
-                        assertEquals(column.getDouble(entity), Double.parseDouble(expected),
-                                format("%s.%s (double)", table.getTableName(), column.getColumnName()));
+                        assertThat(column.getDouble(entity))
+                                .as("%s.%s (double)", table.getTableName(), column.getColumnName())
+                                .isEqualTo(Double.parseDouble(expected));
                         String formatted = column == LineItemColumn.QUANTITY
                                 ? Long.toString(column.getIdentifier(entity) / 100)
                                 : formatMoney(column.getIdentifier(entity));
-                        assertEquals(formatted, expected,
-                                format("%s.%s (cents)", table.getTableName(), column.getColumnName()));
+                        assertThat(formatted)
+                                .as("%s.%s (cents)", table.getTableName(), column.getColumnName())
+                                .isEqualTo(expected);
                     }
                     case DATE -> {
-                        assertEquals(formatDate(column.getDate(entity)).toStringUtf8(), expected,
-                                format("%s.%s (date)", table.getTableName(), column.getColumnName()));
-                        assertEquals(column.getSlice(entity).toStringUtf8(), expected,
-                                format("%s.%s (slice)", table.getTableName(), column.getColumnName()));
+                        assertThat(formatDate(column.getDate(entity)).toStringUtf8())
+                                .as("%s.%s (date)", table.getTableName(), column.getColumnName())
+                                .isEqualTo(expected);
+                        assertThat(column.getSlice(entity).toStringUtf8())
+                                .as("%s.%s (slice)", table.getTableName(), column.getColumnName())
+                                .isEqualTo(expected);
                     }
-                    case VARCHAR -> assertEquals(column.getSlice(entity).toStringUtf8(), expected,
-                            format("%s.%s", table.getTableName(), column.getColumnName()));
+                    case VARCHAR -> assertThat(column.getSlice(entity).toStringUtf8())
+                            .as("%s.%s", table.getTableName(), column.getColumnName())
+                            .isEqualTo(expected);
                 }
             }
 
@@ -98,36 +103,39 @@ public class TestTpchColumn
                 break;
             }
         }
-        assertTrue(rowCount > 0);
+        assertThat(rowCount).isGreaterThan(0);
     }
 
     @Test
     public void testLineBuilderLongMinValue()
     {
-        assertEquals(new LineBuilder(16).append(Long.MIN_VALUE).toSlice().toStringUtf8(), Long.toString(Long.MIN_VALUE));
+        assertThat(new LineBuilder(16).append(Long.MIN_VALUE).toSlice().toStringUtf8())
+                .isEqualTo(Long.toString(Long.MIN_VALUE));
     }
 
     @Test
     public void testRandomStringSequenceZeroCount()
     {
         RandomStringSequence sequence = new RandomStringSequence(1, 0, Distributions.getDefaultDistributions().getPartColors());
-        assertEquals(sequence.nextValue().toStringUtf8(), "");
+        assertThat(sequence.nextValue().toStringUtf8()).isEmpty();
     }
 
     @Test
     public void testOrderRejectsNonAsciiStatus()
     {
-        assertThrows(IllegalArgumentException.class,
-                () -> new Order(1, 1, 1, '\u00E9', 0, 0, Slices.EMPTY_SLICE, Slices.EMPTY_SLICE, 0, Slices.EMPTY_SLICE));
+        assertThatThrownBy(() -> new Order(1, 1, 1, '\u00E9', 0, 0, Slices.EMPTY_SLICE, Slices.EMPTY_SLICE, 0, Slices.EMPTY_SLICE))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("ASCII");
     }
 
     @Test
     public void testEntityToStringRendersUtf8()
     {
         Region region = new Region(1, 0, Slices.utf8Slice("AFRICA"), Slices.utf8Slice("comment"));
-        assertTrue(region.toString().contains("name=AFRICA"));
-        assertTrue(region.toString().contains("comment=comment"));
-        assertFalse(region.toString().contains("Slice{"));
+        assertThat(region.toString())
+                .contains("name=AFRICA")
+                .contains("comment=comment")
+                .doesNotContain("Slice{");
     }
 
     private boolean hasValidColumnPrefix(String columnName)
@@ -140,7 +148,7 @@ public class TestTpchColumn
     @Test
     public void testSimplifiedColumnNamesAreSuffixesOfColumnNames()
     {
-        forEachTpchColumn(column -> assertEquals(column.getSimplifiedColumnName(), stripPrefix(column.getColumnName())));
+        forEachTpchColumn(column -> assertThat(column.getSimplifiedColumnName()).isEqualTo(stripPrefix(column.getColumnName())));
     }
 
     private String stripPrefix(String columnName)
