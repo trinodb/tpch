@@ -13,6 +13,8 @@
  */
 package io.trino.tpch;
 
+import io.airlift.slice.Slice;
+
 public class RandomString
         extends RandomInt
 {
@@ -29,8 +31,8 @@ public class RandomString
         this.distribution = distribution;
     }
 
-    public String nextValue()
+    public Slice nextValue()
     {
-        return distribution.randomValue(this);
+        return distribution.randomValueSlice(this);
     }
 }

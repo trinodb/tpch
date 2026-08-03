@@ -13,6 +13,8 @@
  */
 package io.trino.tpch;
 
+import io.airlift.slice.Slice;
+
 public interface TpchColumn<E extends TpchEntity>
 {
     String getColumnName();
@@ -25,7 +27,16 @@ public interface TpchColumn<E extends TpchEntity>
 
     int getInteger(E entity);
 
-    String getString(E entity);
+    /**
+     * Returns the UTF-8 bytes of the column value.
+     * <p>
+     * The returned {@link Slice} may be shared across rows (for example dates, flags, and
+     * distribution values) and must not be modified. Comment values are views into the shared
+     * {@link TextPool} (~300 MB), so callers retaining a returned {@link Slice} should copy it
+     * to avoid pinning the pool (and note that {@link Slice#getRetainedSize()} reflects the
+     * underlying pool size).
+     */
+    Slice getSlice(E entity);
 
     int getDate(E entity);
 

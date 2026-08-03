@@ -13,6 +13,8 @@
  */
 package io.trino.tpch;
 
+import io.airlift.slice.Slice;
+
 import static io.trino.tpch.TpchColumnTypes.DOUBLE;
 import static io.trino.tpch.TpchColumnTypes.IDENTIFIER;
 import static io.trino.tpch.TpchColumnTypes.varchar;
@@ -30,7 +32,7 @@ public enum CustomerColumn
 
     NAME("c_name", varchar(25)) {
         @Override
-        public String getString(Customer customer)
+        public Slice getSlice(Customer customer)
         {
             return customer.name();
         }
@@ -38,7 +40,7 @@ public enum CustomerColumn
 
     ADDRESS("c_address", varchar(40)) {
         @Override
-        public String getString(Customer customer)
+        public Slice getSlice(Customer customer)
         {
             return customer.address();
         }
@@ -54,7 +56,7 @@ public enum CustomerColumn
 
     PHONE("c_phone", varchar(15)) {
         @Override
-        public String getString(Customer customer)
+        public Slice getSlice(Customer customer)
         {
             return customer.phone();
         }
@@ -76,7 +78,7 @@ public enum CustomerColumn
 
     MARKET_SEGMENT("c_mktsegment", varchar(10)) {
         @Override
-        public String getString(Customer customer)
+        public Slice getSlice(Customer customer)
         {
             return customer.marketSegment();
         }
@@ -84,7 +86,7 @@ public enum CustomerColumn
 
     COMMENT("c_comment", varchar(117)) {
         @Override
-        public String getString(Customer customer)
+        public Slice getSlice(Customer customer)
         {
             return customer.comment();
         }
@@ -130,7 +132,7 @@ public enum CustomerColumn
     }
 
     @Override
-    public String getString(Customer customer)
+    public Slice getSlice(Customer customer)
     {
         throw new UnsupportedOperationException();
     }

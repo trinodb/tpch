@@ -19,7 +19,6 @@ import java.util.Iterator;
 import java.util.function.Supplier;
 
 import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Strings.padStart;
 import static io.trino.tpch.GenerateUtils.MIN_GENERATE_DATE;
 import static io.trino.tpch.GenerateUtils.TOTAL_DATE_RANGE;
 import static io.trino.tpch.GenerateUtils.calculateRowCount;
@@ -32,6 +31,7 @@ import static io.trino.tpch.LineItemGenerator.createQuantityRandom;
 import static io.trino.tpch.LineItemGenerator.createShipDateRandom;
 import static io.trino.tpch.LineItemGenerator.createTaxRandom;
 import static io.trino.tpch.PartGenerator.calculatePartPrice;
+import static io.trino.tpch.StringUtils.keyedName;
 import static java.util.Objects.requireNonNull;
 
 public class OrderGenerator
@@ -227,7 +227,7 @@ public class OrderGenerator
                     totalPrice,
                     toEpochDate(orderDate),
                     orderPriorityRandom.nextValue(),
-                    "Clerk#" + padStart(Integer.toString(clerkRandom.nextValue()), 9, '0'),
+                    keyedName("Clerk#", clerkRandom.nextValue(), 9),
                     0,
                     commentRandom.nextValue());
         }

@@ -13,7 +13,9 @@
  */
 package io.trino.tpch;
 
-import static io.trino.tpch.GenerateUtils.appendMoney;
+import io.airlift.slice.Slice;
+
+import static com.google.common.base.MoreObjects.toStringHelper;
 import static java.util.Objects.requireNonNull;
 
 public record PartSupplier(
@@ -22,7 +24,7 @@ public record PartSupplier(
         long supplierKey,
         int availableQuantity,
         long supplyCostInCents,
-        String comment)
+        Slice comment)
         implements TpchEntity
 {
     public PartSupplier
@@ -36,15 +38,28 @@ public record PartSupplier(
     }
 
     @Override
-    public String toLine()
+    public Slice toLine()
     {
-        StringBuilder builder = new StringBuilder(256)
+        // Sized to fit the widest PartSupplier row without resizing
+        return new LineBuilder(256)
                 .append(partKey).append('|')
                 .append(supplierKey).append('|')
-                .append(availableQuantity).append('|');
-        appendMoney(builder, supplyCostInCents).append('|');
-        return builder
+                .append(availableQuantity).append('|')
+                .appendMoney(supplyCostInCents).append('|')
                 .append(comment).append('|')
+                .toSlice();
+    }
+
+    @Override
+    public String toString()
+    {
+        return toStringHelper(this)
+                .add("rowNumber", rowNumber)
+                .add("partKey", partKey)
+                .add("supplierKey", supplierKey)
+                .add("availableQuantity", availableQuantity)
+                .add("supplyCostInCents", supplyCostInCents)
+                .add("comment", comment.toStringUtf8())
                 .toString();
     }
 }

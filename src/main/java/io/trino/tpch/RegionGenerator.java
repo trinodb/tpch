@@ -68,7 +68,7 @@ public class RegionGenerator
 
             Region region = new Region(index,
                     index,
-                    regions.getValue(index),
+                    regions.getValueSlice(index),
                     commentRandom.nextValue());
 
             commentRandom.rowFinished();

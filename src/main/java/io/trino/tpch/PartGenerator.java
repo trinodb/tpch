@@ -14,6 +14,8 @@
 package io.trino.tpch;
 
 import com.google.common.collect.AbstractIterator;
+import io.airlift.slice.Slice;
+import io.airlift.slice.Slices;
 
 import java.util.Iterator;
 import java.util.function.Supplier;
@@ -36,6 +38,29 @@ public class PartGenerator
     private static final int SIZE_MIN = 1;
     private static final int SIZE_MAX = 50;
     private static final int COMMENT_AVERAGE_LENGTH = 14;
+
+    private static final Slice[] MANUFACTURERS = createManufacturers();
+    private static final Slice[][] BRANDS = createBrands();
+
+    private static Slice[] createManufacturers()
+    {
+        Slice[] manufacturers = new Slice[MANUFACTURER_MAX + 1];
+        for (int manufacturer = MANUFACTURER_MIN; manufacturer <= MANUFACTURER_MAX; manufacturer++) {
+            manufacturers[manufacturer] = Slices.utf8Slice("Manufacturer#" + manufacturer);
+        }
+        return manufacturers;
+    }
+
+    private static Slice[][] createBrands()
+    {
+        Slice[][] brands = new Slice[MANUFACTURER_MAX + 1][BRAND_MAX + 1];
+        for (int manufacturer = MANUFACTURER_MIN; manufacturer <= MANUFACTURER_MAX; manufacturer++) {
+            for (int brand = BRAND_MIN; brand <= BRAND_MAX; brand++) {
+                brands[manufacturer][brand] = Slices.utf8Slice("Brand#" + (manufacturer * 10 + brand));
+            }
+        }
+        return brands;
+    }
 
     private final double scaleFactor;
     private final int part;
@@ -135,16 +160,16 @@ public class PartGenerator
 
         private Part makePart(long partKey)
         {
-            String name = nameRandom.nextValue();
+            Slice name = nameRandom.nextValue();
 
             int manufacturer = manufacturerRandom.nextValue();
-            int brand = manufacturer * 10 + brandRandom.nextValue();
+            int brand = brandRandom.nextValue();
 
             return new Part(partKey,
                     partKey,
                     name,
-                    "Manufacturer#" + manufacturer,
-                    "Brand#" + brand,
+                    MANUFACTURERS[manufacturer],
+                    BRANDS[manufacturer][brand],
                     typeRandom.nextValue(),
                     sizeRandom.nextValue(),
                     containerRandom.nextValue(),

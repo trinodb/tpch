@@ -13,20 +13,22 @@
  */
 package io.trino.tpch;
 
-import static io.trino.tpch.GenerateUtils.appendMoney;
+import io.airlift.slice.Slice;
+
+import static com.google.common.base.MoreObjects.toStringHelper;
 import static java.util.Objects.requireNonNull;
 
 public record Part(
         long rowNumber,
         long partKey,
-        String name,
-        String manufacturer,
-        String brand,
-        String type,
+        Slice name,
+        Slice manufacturer,
+        Slice brand,
+        Slice type,
         int size,
-        String container,
+        Slice container,
         long retailPriceInCents,
-        String comment)
+        Slice comment)
         implements TpchEntity
 {
     public Part
@@ -45,19 +47,36 @@ public record Part(
     }
 
     @Override
-    public String toLine()
+    public Slice toLine()
     {
-        StringBuilder builder = new StringBuilder(192)
+        // Sized to fit the widest Part row without resizing
+        return new LineBuilder(192)
                 .append(partKey).append('|')
                 .append(name).append('|')
                 .append(manufacturer).append('|')
                 .append(brand).append('|')
                 .append(type).append('|')
                 .append(size).append('|')
-                .append(container).append('|');
-        appendMoney(builder, retailPriceInCents).append('|');
-        return builder
+                .append(container).append('|')
+                .appendMoney(retailPriceInCents).append('|')
                 .append(comment).append('|')
+                .toSlice();
+    }
+
+    @Override
+    public String toString()
+    {
+        return toStringHelper(this)
+                .add("rowNumber", rowNumber)
+                .add("partKey", partKey)
+                .add("name", name.toStringUtf8())
+                .add("manufacturer", manufacturer.toStringUtf8())
+                .add("brand", brand.toStringUtf8())
+                .add("type", type.toStringUtf8())
+                .add("size", size)
+                .add("container", container.toStringUtf8())
+                .add("retailPriceInCents", retailPriceInCents)
+                .add("comment", comment.toStringUtf8())
                 .toString();
     }
 }

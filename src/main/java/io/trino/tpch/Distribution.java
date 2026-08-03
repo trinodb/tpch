@@ -14,6 +14,8 @@
 package io.trino.tpch;
 
 import com.google.common.collect.ImmutableList;
+import io.airlift.slice.Slice;
+import io.airlift.slice.Slices;
 
 import java.util.List;
 import java.util.Map;
@@ -27,8 +29,9 @@ public class Distribution
 {
     private final String name;
     private final List<String> values;
+    private final List<Slice> valueSlices;
     private final int[] weights;
-    private final String[] distribution;
+    private final int[] distribution;
     private final int maxWeight;
 
     public Distribution(String name, Map<String, Integer> distribution)
@@ -37,6 +40,7 @@ public class Distribution
         requireNonNull(distribution, "distribution is null");
 
         ImmutableList.Builder<String> values = ImmutableList.builder();
+        ImmutableList.Builder<Slice> valueSlices = ImmutableList.builder();
         this.weights = new int[distribution.size()];
 
         int runningWeight = 0;
@@ -44,6 +48,7 @@ public class Distribution
         boolean isValidDistribution = true;
         for (Entry<String, Integer> entry : distribution.entrySet()) {
             values.add(entry.getKey());
+            valueSlices.add(Slices.utf8Slice(entry.getKey()));
 
             runningWeight += entry.getValue();
             weights[index] = runningWeight;
@@ -53,17 +58,18 @@ public class Distribution
             index++;
         }
         this.values = values.build();
+        this.valueSlices = valueSlices.build();
 
         // "nations" is hack and not a valid distribution so we need to skip it
         if (isValidDistribution) {
             this.maxWeight = weights[weights.length - 1];
-            this.distribution = new String[maxWeight];
+            this.distribution = new int[maxWeight];
 
             index = 0;
-            for (String value : this.values) {
-                int count = distribution.get(value);
+            for (int valueIndex = 0; valueIndex < this.values.size(); valueIndex++) {
+                int count = distribution.get(this.values.get(valueIndex));
                 for (int i = 0; i < count; i++) {
-                    this.distribution[index] = value;
+                    this.distribution[index] = valueIndex;
                     index++;
                 }
             }
@@ -79,9 +85,19 @@ public class Distribution
         return values.get(index);
     }
 
+    Slice getValueSlice(int index)
+    {
+        return valueSlices.get(index);
+    }
+
     public List<String> getValues()
     {
         return values;
+    }
+
+    public List<Slice> getValueSlices()
+    {
+        return valueSlices;
     }
 
     public int getWeight(int index)
@@ -99,7 +115,15 @@ public class Distribution
         checkState(distribution != null, "%s does not have a distribution", name);
 
         int randomValue = randomInt.nextInt(0, maxWeight - 1);
-        return distribution[randomValue];
+        return values.get(distribution[randomValue]);
+    }
+
+    Slice randomValueSlice(RandomInt randomInt)
+    {
+        checkState(distribution != null, "%s does not have a distribution", name);
+
+        int randomValue = randomInt.nextInt(0, maxWeight - 1);
+        return valueSlices.get(distribution[randomValue]);
     }
 
     @Override

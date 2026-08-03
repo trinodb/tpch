@@ -13,19 +13,21 @@
  */
 package io.trino.tpch;
 
-import static io.trino.tpch.GenerateUtils.appendMoney;
+import io.airlift.slice.Slice;
+
+import static com.google.common.base.MoreObjects.toStringHelper;
 import static java.util.Objects.requireNonNull;
 
 public record Customer(
         long rowNumber,
         long customerKey,
-        String name,
-        String address,
+        Slice name,
+        Slice address,
         long nationKey,
-        String phone,
+        Slice phone,
         long accountBalanceInCents,
-        String marketSegment,
-        String comment)
+        Slice marketSegment,
+        Slice comment)
         implements TpchEntity
 {
     public Customer
@@ -43,18 +45,34 @@ public record Customer(
     }
 
     @Override
-    public String toLine()
+    public Slice toLine()
     {
-        StringBuilder builder = new StringBuilder(256)
+        // Sized to fit the widest Customer row without resizing
+        return new LineBuilder(256)
                 .append(customerKey).append('|')
                 .append(name).append('|')
                 .append(address).append('|')
                 .append(nationKey).append('|')
-                .append(phone).append('|');
-        appendMoney(builder, accountBalanceInCents).append('|');
-        return builder
+                .append(phone).append('|')
+                .appendMoney(accountBalanceInCents).append('|')
                 .append(marketSegment).append('|')
                 .append(comment).append('|')
+                .toSlice();
+    }
+
+    @Override
+    public String toString()
+    {
+        return toStringHelper(this)
+                .add("rowNumber", rowNumber)
+                .add("customerKey", customerKey)
+                .add("name", name.toStringUtf8())
+                .add("address", address.toStringUtf8())
+                .add("nationKey", nationKey)
+                .add("phone", phone.toStringUtf8())
+                .add("accountBalanceInCents", accountBalanceInCents)
+                .add("marketSegment", marketSegment.toStringUtf8())
+                .add("comment", comment.toStringUtf8())
                 .toString();
     }
 }

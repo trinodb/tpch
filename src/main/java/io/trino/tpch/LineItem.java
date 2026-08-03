@@ -13,7 +13,9 @@
  */
 package io.trino.tpch;
 
-import static io.trino.tpch.GenerateUtils.appendMoney;
+import io.airlift.slice.Slice;
+
+import static com.google.common.base.MoreObjects.toStringHelper;
 import static io.trino.tpch.GenerateUtils.formatDate;
 import static java.util.Objects.requireNonNull;
 
@@ -27,14 +29,14 @@ public record LineItem(
         long extendedPriceInCents,
         long discountPercent,
         long taxPercent,
-        String returnFlag,
-        String status,
+        Slice returnFlag,
+        Slice status,
         int shipDate,
         int commitDate,
         int receiptDate,
-        String shipInstructions,
-        String shipMode,
-        String comment)
+        Slice shipInstructions,
+        Slice shipMode,
+        Slice comment)
         implements TpchEntity
 {
     public LineItem
@@ -62,18 +64,18 @@ public record LineItem(
     }
 
     @Override
-    public String toLine()
+    public Slice toLine()
     {
-        StringBuilder builder = new StringBuilder(192)
+        // Sized to fit the widest LineItem row without resizing
+        return new LineBuilder(192)
                 .append(orderKey).append('|')
                 .append(partKey).append('|')
                 .append(supplierKey).append('|')
                 .append(lineNumber).append('|')
-                .append(quantity).append('|');
-        appendMoney(builder, extendedPriceInCents).append('|');
-        appendMoney(builder, discountPercent).append('|');
-        appendMoney(builder, taxPercent).append('|');
-        return builder
+                .append(quantity).append('|')
+                .appendMoney(extendedPriceInCents).append('|')
+                .appendMoney(discountPercent).append('|')
+                .appendMoney(taxPercent).append('|')
                 .append(returnFlag).append('|')
                 .append(status).append('|')
                 .append(formatDate(shipDate)).append('|')
@@ -82,6 +84,30 @@ public record LineItem(
                 .append(shipInstructions).append('|')
                 .append(shipMode).append('|')
                 .append(comment).append('|')
+                .toSlice();
+    }
+
+    @Override
+    public String toString()
+    {
+        return toStringHelper(this)
+                .add("rowNumber", rowNumber)
+                .add("orderKey", orderKey)
+                .add("partKey", partKey)
+                .add("supplierKey", supplierKey)
+                .add("lineNumber", lineNumber)
+                .add("quantity", quantity)
+                .add("extendedPriceInCents", extendedPriceInCents)
+                .add("discountPercent", discountPercent)
+                .add("taxPercent", taxPercent)
+                .add("returnFlag", returnFlag.toStringUtf8())
+                .add("status", status.toStringUtf8())
+                .add("shipDate", shipDate)
+                .add("commitDate", commitDate)
+                .add("receiptDate", receiptDate)
+                .add("shipInstructions", shipInstructions.toStringUtf8())
+                .add("shipMode", shipMode.toStringUtf8())
+                .add("comment", comment.toStringUtf8())
                 .toString();
     }
 }

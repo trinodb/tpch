@@ -13,10 +13,15 @@
  */
 package io.trino.tpch;
 
+import io.airlift.slice.Slice;
+import io.airlift.slice.Slices;
+
+import static java.nio.charset.StandardCharsets.US_ASCII;
+
 public class RandomAlphaNumeric
         extends AbstractRandomInt
 {
-    private static final char[] ALPHA_NUMERIC = "0123456789abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ,".toCharArray();
+    private static final byte[] ALPHA_NUMERIC = "0123456789abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ,".getBytes(US_ASCII);
 
     private static final double LOW_LENGTH_MULTIPLIER = 0.4;
     private static final double HIGH_LENGTH_MULTIPLIER = 1.6;
@@ -38,9 +43,9 @@ public class RandomAlphaNumeric
         this.maxLength = (int) (averageLength * HIGH_LENGTH_MULTIPLIER);
     }
 
-    public String nextValue()
+    public Slice nextValue()
     {
-        char[] buffer = new char[nextInt(minLength, maxLength)];
+        byte[] buffer = new byte[nextInt(minLength, maxLength)];
 
         long charIndex = 0;
         for (int i = 0; i < buffer.length; i++) {
@@ -51,6 +56,6 @@ public class RandomAlphaNumeric
             charIndex >>= 6;
         }
 
-        return new String(buffer);
+        return Slices.wrappedBuffer(buffer);
     }
 }

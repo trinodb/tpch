@@ -13,6 +13,9 @@
  */
 package io.trino.tpch;
 
+import io.airlift.slice.Slice;
+import io.airlift.slice.Slices;
+
 import static io.trino.tpch.GenerateUtils.formatDate;
 import static io.trino.tpch.TpchColumnTypes.DATE;
 import static io.trino.tpch.TpchColumnTypes.DOUBLE;
@@ -41,9 +44,14 @@ public enum OrderColumn
 
     ORDER_STATUS("o_orderstatus", varchar(1)) {
         @Override
-        public String getString(Order order)
+        public Slice getSlice(Order order)
         {
-            return String.valueOf(order.orderStatus());
+            return switch (order.orderStatus()) {
+                case 'F' -> STATUS_FULFILLED;
+                case 'O' -> STATUS_OPEN;
+                case 'P' -> STATUS_PARTIAL;
+                default -> Slices.utf8Slice(String.valueOf(order.orderStatus()));
+            };
         }
     },
 
@@ -63,7 +71,7 @@ public enum OrderColumn
 
     ORDER_DATE("o_orderdate", DATE) {
         @Override
-        public String getString(Order order)
+        public Slice getSlice(Order order)
         {
             return formatDate(getDate(order));
         }
@@ -77,7 +85,7 @@ public enum OrderColumn
 
     ORDER_PRIORITY("o_orderpriority", varchar(15)) {
         @Override
-        public String getString(Order order)
+        public Slice getSlice(Order order)
         {
             return order.orderPriority();
         }
@@ -85,7 +93,7 @@ public enum OrderColumn
 
     CLERK("o_clerk", varchar(15)) {
         @Override
-        public String getString(Order order)
+        public Slice getSlice(Order order)
         {
             return order.clerk();
         }
@@ -101,11 +109,15 @@ public enum OrderColumn
 
     COMMENT("o_comment", varchar(79)) {
         @Override
-        public String getString(Order order)
+        public Slice getSlice(Order order)
         {
             return order.comment();
         }
     };
+
+    private static final Slice STATUS_FULFILLED = Slices.utf8Slice("F");
+    private static final Slice STATUS_OPEN = Slices.utf8Slice("O");
+    private static final Slice STATUS_PARTIAL = Slices.utf8Slice("P");
 
     private final String columnName;
     private final TpchColumnType type;
@@ -147,7 +159,7 @@ public enum OrderColumn
     }
 
     @Override
-    public String getString(Order order)
+    public Slice getSlice(Order order)
     {
         throw new UnsupportedOperationException();
     }

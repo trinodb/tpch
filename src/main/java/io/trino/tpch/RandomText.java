@@ -13,6 +13,8 @@
  */
 package io.trino.tpch;
 
+import io.airlift.slice.Slice;
+
 public class RandomText
         extends AbstractRandomInt
 {
@@ -36,7 +38,7 @@ public class RandomText
         this.maxLength = (int) (averageTextLength * HIGH_LENGTH_MULTIPLIER);
     }
 
-    public String nextValue()
+    public Slice nextValue()
     {
         int offset = nextInt(0, textPool.size() - maxLength);
         int length = nextInt(minLength, maxLength);

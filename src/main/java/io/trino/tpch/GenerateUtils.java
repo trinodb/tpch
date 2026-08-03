@@ -13,6 +13,9 @@
  */
 package io.trino.tpch;
 
+import io.airlift.slice.Slice;
+import io.airlift.slice.Slices;
+
 import java.time.Year;
 
 import static com.google.common.base.Preconditions.checkArgument;
@@ -75,7 +78,7 @@ public final class GenerateUtils
             365,
     };
 
-    private static final String[] DATE_STRING_INDEX = makeDateStringIndex();
+    private static final Slice[] DATE_STRING_INDEX = makeDateStringIndex();
 
     private static final int LAST_DATE_IN_PAST = computeLastDateInPast();
 
@@ -84,16 +87,16 @@ public final class GenerateUtils
         return generatedDate - GENERATED_DATE_EPOCH_OFFSET;
     }
 
-    public static String formatDate(int epochDate)
+    public static Slice formatDate(int epochDate)
     {
         return DATE_STRING_INDEX[epochDate - (MIN_GENERATE_DATE - GENERATED_DATE_EPOCH_OFFSET)];
     }
 
-    private static String[] makeDateStringIndex()
+    private static Slice[] makeDateStringIndex()
     {
-        String[] dates = new String[TOTAL_DATE_RANGE];
+        Slice[] dates = new Slice[TOTAL_DATE_RANGE];
         for (int i = 0; i < TOTAL_DATE_RANGE; i++) {
-            dates[i] = makeDate(i + 1);
+            dates[i] = Slices.utf8Slice(makeDate(i + 1));
         }
 
         return dates;
@@ -163,22 +166,11 @@ public final class GenerateUtils
 
     public static String formatMoney(long value)
     {
-        return appendMoney(new StringBuilder(24), value).toString();
-    }
-
-    static StringBuilder appendMoney(StringBuilder builder, long value)
-    {
         checkArgument(value != Long.MIN_VALUE, "formatMoney(Long.MIN_VALUE) is not supported");
 
         long unsignedValue = abs(value);
         long remainder = unsignedValue % 100;
         long significant = unsignedValue / 100;
-        if (value < 0) {
-            builder.append('-');
-        }
-        return builder.append(significant)
-                .append('.')
-                .append((char) ('0' + (remainder / 10)))
-                .append((char) ('0' + (remainder % 10)));
+        return (value < 0 ? "-" : "") + significant + "." + padWithZeros(remainder, 2);
     }
 }

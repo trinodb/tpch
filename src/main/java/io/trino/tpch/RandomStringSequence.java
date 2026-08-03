@@ -13,13 +13,15 @@
  */
 package io.trino.tpch;
 
-import com.google.common.base.Joiner;
+import io.airlift.slice.Slice;
+import io.airlift.slice.Slices;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static java.lang.Math.max;
 
 public class RandomStringSequence
         extends AbstractRandomInt
@@ -39,10 +41,10 @@ public class RandomStringSequence
         this.distribution = distribution;
     }
 
-    public String nextValue()
+    public Slice nextValue()
     {
-        List<String> values = new ArrayList<>(distribution.getValues());
-        checkArgument(count < values.size(), "Count must be less tess than distribution size");
+        List<Slice> values = new ArrayList<>(distribution.getValueSlices());
+        checkArgument(count < values.size(), "Count must be less than distribution size");
 
         // randomize first 'count' elements of the string
         for (int currentPosition = 0; currentPosition < count; currentPosition++) {
@@ -50,8 +52,22 @@ public class RandomStringSequence
             Collections.swap(values, currentPosition, swapPosition);
         }
 
-        // join random words
-        String result = Joiner.on(' ').join(values.subList(0, count));
-        return result;
+        // join random words with spaces
+        int length = max(0, count - 1);
+        for (int i = 0; i < count; i++) {
+            length += values.get(i).length();
+        }
+
+        byte[] bytes = new byte[length];
+        int position = 0;
+        for (int i = 0; i < count; i++) {
+            if (i > 0) {
+                bytes[position++] = ' ';
+            }
+            Slice value = values.get(i);
+            value.getBytes(0, bytes, position, value.length());
+            position += value.length();
+        }
+        return Slices.wrappedBuffer(bytes);
     }
 }

@@ -68,7 +68,7 @@ public class NationGenerator
 
             Nation nation = new Nation(index,
                     index,
-                    nations.getValue(index),
+                    nations.getValueSlice(index),
                     nations.getWeight(index),
                     commentRandom.nextValue());
 
