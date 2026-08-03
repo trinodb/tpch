@@ -22,13 +22,11 @@ import java.security.NoSuchAlgorithmException;
 
 import static com.google.common.io.BaseEncoding.base16;
 import static java.io.OutputStream.nullOutputStream;
-import static org.testng.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public final class GeneratorAssertions
 {
-    private GeneratorAssertions()
-    {
-    }
+    private GeneratorAssertions() {}
 
     public static void assertEntityLinesMD5(Iterable<? extends TpchEntity> entities, String expectedMD5)
     {
@@ -41,7 +39,7 @@ public final class GeneratorAssertions
             }
 
             byte[] md5Digest = out.getMessageDigest().digest();
-            assertEquals(base16().lowerCase().encode(md5Digest), expectedMD5);
+            assertThat(base16().lowerCase().encode(md5Digest)).isEqualTo(expectedMD5);
         }
         catch (IOException e) {
             throw new UncheckedIOException(e);

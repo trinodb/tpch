@@ -13,9 +13,9 @@
  */
 package io.trino.tpch;
 
-import org.testng.annotations.Test;
+import org.junit.jupiter.api.Test;
 
-import static org.testng.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class TestTpchTable
 {
@@ -24,8 +24,8 @@ public class TestTpchTable
     {
         TpchTable.getTables().forEach(table -> {
             table.getColumns().forEach(column -> {
-                assertEquals(table.getColumn(column.getColumnName()), column);
-                assertEquals(table.getColumn(column.getSimplifiedColumnName()), column);
+                assertThat(table.getColumn(column.getColumnName())).isEqualTo(column);
+                assertThat(table.getColumn(column.getSimplifiedColumnName())).isEqualTo(column);
             });
         });
     }
