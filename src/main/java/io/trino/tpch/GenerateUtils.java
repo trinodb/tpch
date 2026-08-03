@@ -13,10 +13,7 @@
  */
 package io.trino.tpch;
 
-import com.google.common.collect.ImmutableList;
-
 import java.time.Year;
-import java.util.List;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static io.trino.tpch.StringUtils.padWithZeros;
@@ -78,7 +75,9 @@ public final class GenerateUtils
             365,
     };
 
-    private static final List<String> DATE_STRING_INDEX = makeDateStringIndex();
+    private static final String[] DATE_STRING_INDEX = makeDateStringIndex();
+
+    private static final int LAST_DATE_IN_PAST = computeLastDateInPast();
 
     public static int toEpochDate(int generatedDate)
     {
@@ -87,17 +86,17 @@ public final class GenerateUtils
 
     public static String formatDate(int epochDate)
     {
-        return DATE_STRING_INDEX.get(epochDate - (MIN_GENERATE_DATE - GENERATED_DATE_EPOCH_OFFSET));
+        return DATE_STRING_INDEX[epochDate - (MIN_GENERATE_DATE - GENERATED_DATE_EPOCH_OFFSET)];
     }
 
-    private static List<String> makeDateStringIndex()
+    private static String[] makeDateStringIndex()
     {
-        ImmutableList.Builder<String> dates = ImmutableList.builder();
+        String[] dates = new String[TOTAL_DATE_RANGE];
         for (int i = 0; i < TOTAL_DATE_RANGE; i++) {
-            dates.add(makeDate(i + 1));
+            dates[i] = makeDate(i + 1);
         }
 
-        return dates.build();
+        return dates;
     }
 
     private static String makeDate(int index)
@@ -121,7 +120,18 @@ public final class GenerateUtils
 
     public static boolean isInPast(int date)
     {
-        return julian(date) <= CURRENT_DATE;
+        return date <= LAST_DATE_IN_PAST;
+    }
+
+    private static int computeLastDateInPast()
+    {
+        // julian() is monotonically increasing, so isInPast reduces to a
+        // comparison against the largest generated date still in the past
+        int date = MIN_GENERATE_DATE;
+        while (julian(date + 1) <= CURRENT_DATE) {
+            date++;
+        }
+        return date;
     }
 
     private static int julian(int date)
