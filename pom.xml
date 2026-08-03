@@ -5,7 +5,7 @@
     <parent>
         <groupId>io.airlift</groupId>
         <artifactId>airbase</artifactId>
-        <version>153</version>
+        <version>399</version>
     </parent>
 
     <groupId>io.trino.tpch</groupId>
@@ -33,8 +33,8 @@
     </scm>
 
     <properties>
-        <project.build.targetJdk>21</project.build.targetJdk>
-        <air.java.version>21.0.1</air.java.version>
+        <project.build.targetJdk>25</project.build.targetJdk>
+        <air.java.version>25.0.0</air.java.version>
 
         <air.test.jvmsize>2g</air.test.jvmsize>
         <air.check.skip-spotbugs>true</air.check.skip-spotbugs>

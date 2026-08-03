@@ -41,13 +41,7 @@ public class TextPoolGenerator
 
     public TextPoolGenerator(int size, Distributions distributions)
     {
-        this(size, distributions, new TextGenerationProgressMonitor()
-        {
-            @Override
-            public void updateProgress(double progress)
-            {
-            }
-        });
+        this(size, distributions, _ -> {});
     }
 
     public TextPoolGenerator(int size, Distributions distributions, TextGenerationProgressMonitor monitor)
@@ -89,27 +83,22 @@ public class TextPoolGenerator
         int index = grammars.getRandomIndex(random);
         for (char token : grammars.getTokens(index)) {
             switch (token) {
-                case 'V':
-                    generateVerbPhrase(builder, random);
-                    break;
-                case 'N':
-                    generateNounPhrase(builder, random);
-                    break;
-                case 'P':
+                case 'V' -> generateVerbPhrase(builder, random);
+                case 'N' -> generateNounPhrase(builder, random);
+                case 'P' -> {
                     String preposition = prepositions.randomValue(random);
                     builder.append(preposition);
                     builder.append(" the ");
                     generateNounPhrase(builder, random);
-                    break;
-                case 'T':
+                }
+                case 'T' -> {
                     // trim trailing space
                     // terminators should abut previous word
                     builder.setLength(builder.length() - 1);
                     String terminator = terminators.randomValue(random);
                     builder.append(terminator);
-                    break;
-                default:
-                    throw new IllegalStateException("Unknown token '" + token + "'");
+                }
+                default -> throw new IllegalStateException("Unknown token '" + token + "'");
             }
             if (builder.charAt(builder.length() - 1) != ' ') {
                 builder.append(' ');
@@ -123,17 +112,10 @@ public class TextPoolGenerator
         for (char token : verbPhrases.getTokens(index)) {
             // pick a random word
             switch (token) {
-                case 'D':
-                    builder.append(adverbs.randomValue(random));
-                    break;
-                case 'V':
-                    builder.append(verbs.randomValue(random));
-                    break;
-                case 'X':
-                    builder.append(auxiliaries.randomValue(random));
-                    break;
-                default:
-                    throw new IllegalStateException("Unknown token '" + token + "'");
+                case 'D' -> builder.append(adverbs.randomValue(random));
+                case 'V' -> builder.append(verbs.randomValue(random));
+                case 'X' -> builder.append(auxiliaries.randomValue(random));
+                default -> throw new IllegalStateException("Unknown token '" + token + "'");
             }
 
             // string may end with a comma or such
@@ -150,20 +132,11 @@ public class TextPoolGenerator
         for (char token : nounPhrases.getTokens(index)) {
             // pick a random word
             switch (token) {
-                case 'A':
-                    builder.append(articles.randomValue(random));
-                    break;
-                case 'J':
-                    builder.append(adjectives.randomValue(random));
-                    break;
-                case 'D':
-                    builder.append(adverbs.randomValue(random));
-                    break;
-                case 'N':
-                    builder.append(nouns.randomValue(random));
-                    break;
-                default:
-                    throw new IllegalStateException("Unknown token '" + token + "'");
+                case 'A' -> builder.append(articles.randomValue(random));
+                case 'J' -> builder.append(adjectives.randomValue(random));
+                case 'D' -> builder.append(adverbs.randomValue(random));
+                case 'N' -> builder.append(nouns.randomValue(random));
+                default -> throw new IllegalStateException("Unknown token '" + token + "'");
             }
 
             // string may end with a comma or such

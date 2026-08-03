@@ -25,7 +25,6 @@ import java.util.logging.Logger;
 
 import static com.google.common.base.Preconditions.checkState;
 import static io.trino.tpch.Distributions.getDefaultDistributions;
-import static java.lang.String.format;
 import static java.util.Objects.requireNonNull;
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 
@@ -53,7 +52,7 @@ public class TextPool
     {
         Stopwatch stopwatch = Stopwatch.createStarted();
         TextPool pool = new TextPool(DEFAULT_TEXT_POOL_SIZE, getDefaultDistributions());
-        log.fine(() -> format("Created new TextPool in %s ms", stopwatch.elapsed(MILLISECONDS)));
+        log.fine(() -> "Created new TextPool in %s ms".formatted(stopwatch.elapsed(MILLISECONDS)));
         return pool;
     }
 
@@ -61,7 +60,7 @@ public class TextPool
 
     public TextPool(int size, Distributions distributions)
     {
-        this(size, distributions, progress -> {});
+        this(size, distributions, _ -> {});
     }
 
     public TextPool(int size, Distributions distributions, TextGenerationProgressMonitor monitor)
@@ -89,7 +88,7 @@ public class TextPool
     public Slice getText(int begin, int end)
     {
         if (end > textPool.length()) {
-            throw new IndexOutOfBoundsException(format("Index %d is beyond end of text pool (size = %d)", end, textPool.length()));
+            throw new IndexOutOfBoundsException("Index %d is beyond end of text pool (size = %d)".formatted(end, textPool.length()));
         }
         return textPool.slice(begin, end - begin);
     }

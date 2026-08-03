@@ -24,7 +24,7 @@ public class TpchColumnType
         IDENTIFIER,
         DATE,
         DOUBLE,
-        VARCHAR
+        VARCHAR,
     }
 
     private final Base base;
