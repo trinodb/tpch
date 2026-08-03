@@ -13,10 +13,19 @@
  */
 package io.trino.tpch;
 
+import io.airlift.slice.Slice;
+
+/**
+ * Represents a generated TPC-H table row.
+ * <p>
+ * {@link Slice} values returned by entity record accessors may be shared across rows and must
+ * not be modified. Comment slices are views into the shared {@link TextPool} (~300 MB), so
+ * callers retaining values should copy them to avoid pinning the pool.
+ */
 public sealed interface TpchEntity
         permits Customer, LineItem, Nation, Order, Part, PartSupplier, Region, Supplier
 {
     long rowNumber();
 
-    String toLine();
+    Slice toLine();
 }

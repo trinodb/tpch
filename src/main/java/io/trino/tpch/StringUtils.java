@@ -14,8 +14,11 @@
 package io.trino.tpch;
 
 import com.google.common.base.Joiner;
+import io.airlift.slice.Slice;
+import io.airlift.slice.Slices;
 
 import static com.google.common.base.Strings.padStart;
+import static java.lang.Math.max;
 
 public class StringUtils
 {
@@ -32,5 +35,28 @@ public class StringUtils
     public static String buildLine(Object... values)
     {
         return LINE_JOINER.join(values) + COLUMN_SEPARATOR;
+    }
+
+    /**
+     * Builds names like "Customer#000000001": the ASCII prefix followed by
+     * the key zero-padded to at least {@code minDigits} digits.
+     */
+    static Slice keyedName(String prefix, long key, int minDigits)
+    {
+        int digits = 1;
+        for (long value = key; value >= 10; value /= 10) {
+            digits++;
+        }
+        digits = max(digits, minDigits);
+
+        byte[] bytes = new byte[prefix.length() + digits];
+        for (int i = 0; i < prefix.length(); i++) {
+            bytes[i] = (byte) prefix.charAt(i);
+        }
+        for (int i = bytes.length - 1; i >= prefix.length(); i--) {
+            bytes[i] = (byte) ('0' + (key % 10));
+            key /= 10;
+        }
+        return Slices.wrappedBuffer(bytes);
     }
 }

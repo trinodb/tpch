@@ -13,6 +13,8 @@
  */
 package io.trino.tpch;
 
+import io.airlift.slice.Slice;
+
 import static io.trino.tpch.GenerateUtils.formatDate;
 import static io.trino.tpch.TpchColumnTypes.DATE;
 import static io.trino.tpch.TpchColumnTypes.DOUBLE;
@@ -113,7 +115,7 @@ public enum LineItemColumn
 
     RETURN_FLAG("l_returnflag", varchar(1)) {
         @Override
-        public String getString(LineItem lineItem)
+        public Slice getSlice(LineItem lineItem)
         {
             return lineItem.returnFlag();
         }
@@ -121,7 +123,7 @@ public enum LineItemColumn
 
     STATUS("l_linestatus", varchar(1)) {
         @Override
-        public String getString(LineItem lineItem)
+        public Slice getSlice(LineItem lineItem)
         {
             return lineItem.status();
         }
@@ -129,7 +131,7 @@ public enum LineItemColumn
 
     SHIP_DATE("l_shipdate", DATE) {
         @Override
-        public String getString(LineItem lineItem)
+        public Slice getSlice(LineItem lineItem)
         {
             return formatDate(getDate(lineItem));
         }
@@ -143,7 +145,7 @@ public enum LineItemColumn
 
     COMMIT_DATE("l_commitdate", DATE) {
         @Override
-        public String getString(LineItem lineItem)
+        public Slice getSlice(LineItem lineItem)
         {
             return formatDate(getDate(lineItem));
         }
@@ -157,7 +159,7 @@ public enum LineItemColumn
 
     RECEIPT_DATE("l_receiptdate", DATE) {
         @Override
-        public String getString(LineItem lineItem)
+        public Slice getSlice(LineItem lineItem)
         {
             return formatDate(getDate(lineItem));
         }
@@ -171,7 +173,7 @@ public enum LineItemColumn
 
     SHIP_INSTRUCTIONS("l_shipinstruct", varchar(25)) {
         @Override
-        public String getString(LineItem lineItem)
+        public Slice getSlice(LineItem lineItem)
         {
             return lineItem.shipInstructions();
         }
@@ -179,7 +181,7 @@ public enum LineItemColumn
 
     SHIP_MODE("l_shipmode", varchar(10)) {
         @Override
-        public String getString(LineItem lineItem)
+        public Slice getSlice(LineItem lineItem)
         {
             return lineItem.shipMode();
         }
@@ -187,7 +189,7 @@ public enum LineItemColumn
 
     COMMENT("l_comment", varchar(44)) {
         @Override
-        public String getString(LineItem lineItem)
+        public Slice getSlice(LineItem lineItem)
         {
             return lineItem.comment();
         }
@@ -233,7 +235,7 @@ public enum LineItemColumn
     }
 
     @Override
-    public String getString(LineItem lineItem)
+    public Slice getSlice(LineItem lineItem)
     {
         throw new UnsupportedOperationException();
     }

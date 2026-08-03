@@ -13,18 +13,20 @@
  */
 package io.trino.tpch;
 
-import static io.trino.tpch.GenerateUtils.appendMoney;
+import io.airlift.slice.Slice;
+
+import static com.google.common.base.MoreObjects.toStringHelper;
 import static java.util.Objects.requireNonNull;
 
 public record Supplier(
         long rowNumber,
         long supplierKey,
-        String name,
-        String address,
+        Slice name,
+        Slice address,
         long nationKey,
-        String phone,
+        Slice phone,
         long accountBalanceInCents,
-        String comment)
+        Slice comment)
         implements TpchEntity
 {
     public Supplier
@@ -41,17 +43,32 @@ public record Supplier(
     }
 
     @Override
-    public String toLine()
+    public Slice toLine()
     {
-        StringBuilder builder = new StringBuilder(224)
+        // Sized to fit the widest Supplier row without resizing
+        return new LineBuilder(224)
                 .append(supplierKey).append('|')
                 .append(name).append('|')
                 .append(address).append('|')
                 .append(nationKey).append('|')
-                .append(phone).append('|');
-        appendMoney(builder, accountBalanceInCents).append('|');
-        return builder
+                .append(phone).append('|')
+                .appendMoney(accountBalanceInCents).append('|')
                 .append(comment).append('|')
+                .toSlice();
+    }
+
+    @Override
+    public String toString()
+    {
+        return toStringHelper(this)
+                .add("rowNumber", rowNumber)
+                .add("supplierKey", supplierKey)
+                .add("name", name.toStringUtf8())
+                .add("address", address.toStringUtf8())
+                .add("nationKey", nationKey)
+                .add("phone", phone.toStringUtf8())
+                .add("accountBalanceInCents", accountBalanceInCents)
+                .add("comment", comment.toStringUtf8())
                 .toString();
     }
 }

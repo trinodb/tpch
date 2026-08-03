@@ -13,6 +13,8 @@
  */
 package io.trino.tpch;
 
+import io.airlift.slice.Slice;
+
 import static io.trino.tpch.TpchColumnTypes.IDENTIFIER;
 import static io.trino.tpch.TpchColumnTypes.varchar;
 
@@ -29,7 +31,7 @@ public enum NationColumn
 
     NAME("n_name", varchar(25)) {
         @Override
-        public String getString(Nation nation)
+        public Slice getSlice(Nation nation)
         {
             return nation.name();
         }
@@ -45,7 +47,7 @@ public enum NationColumn
 
     COMMENT("n_comment", varchar(152)) {
         @Override
-        public String getString(Nation nation)
+        public Slice getSlice(Nation nation)
         {
             return nation.comment();
         }
@@ -91,7 +93,7 @@ public enum NationColumn
     }
 
     @Override
-    public String getString(Nation nation)
+    public Slice getSlice(Nation nation)
     {
         throw new UnsupportedOperationException();
     }

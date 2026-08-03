@@ -13,7 +13,10 @@
  */
 package io.trino.tpch;
 
-import static io.trino.tpch.GenerateUtils.appendMoney;
+import io.airlift.slice.Slice;
+
+import static com.google.common.base.MoreObjects.toStringHelper;
+import static com.google.common.base.Preconditions.checkArgument;
 import static io.trino.tpch.GenerateUtils.formatDate;
 import static java.util.Objects.requireNonNull;
 
@@ -24,14 +27,15 @@ public record Order(
         char orderStatus,
         long totalPriceInCents,
         int orderDate,
-        String orderPriority,
-        String clerk,
+        Slice orderPriority,
+        Slice clerk,
         int shipPriority,
-        String comment)
+        Slice comment)
         implements TpchEntity
 {
     public Order
     {
+        checkArgument(orderStatus <= 0x7F, "orderStatus must be ASCII");
         requireNonNull(orderPriority, "orderPriority is null");
         requireNonNull(clerk, "clerk is null");
         requireNonNull(comment, "comment is null");
@@ -43,19 +47,36 @@ public record Order(
     }
 
     @Override
-    public String toLine()
+    public Slice toLine()
     {
-        StringBuilder builder = new StringBuilder(224)
+        // Sized to fit the widest Order row without resizing
+        return new LineBuilder(224)
                 .append(orderKey).append('|')
                 .append(customerKey).append('|')
-                .append(orderStatus).append('|');
-        appendMoney(builder, totalPriceInCents).append('|');
-        return builder
+                .append(orderStatus).append('|')
+                .appendMoney(totalPriceInCents).append('|')
                 .append(formatDate(orderDate)).append('|')
                 .append(orderPriority).append('|')
                 .append(clerk).append('|')
                 .append(shipPriority).append('|')
                 .append(comment).append('|')
+                .toSlice();
+    }
+
+    @Override
+    public String toString()
+    {
+        return toStringHelper(this)
+                .add("rowNumber", rowNumber)
+                .add("orderKey", orderKey)
+                .add("customerKey", customerKey)
+                .add("orderStatus", orderStatus)
+                .add("totalPriceInCents", totalPriceInCents)
+                .add("orderDate", orderDate)
+                .add("orderPriority", orderPriority.toStringUtf8())
+                .add("clerk", clerk.toStringUtf8())
+                .add("shipPriority", shipPriority)
+                .add("comment", comment.toStringUtf8())
                 .toString();
     }
 }

@@ -13,14 +13,17 @@
  */
 package io.trino.tpch;
 
+import io.airlift.slice.Slice;
+
+import static com.google.common.base.MoreObjects.toStringHelper;
 import static java.util.Objects.requireNonNull;
 
 public record Nation(
         long rowNumber,
         long nationKey,
-        String name,
+        Slice name,
         long regionKey,
-        String comment)
+        Slice comment)
         implements TpchEntity
 {
     public Nation
@@ -30,13 +33,26 @@ public record Nation(
     }
 
     @Override
-    public String toLine()
+    public Slice toLine()
     {
-        return new StringBuilder(192)
+        // Sized to fit the widest Nation row without resizing
+        return new LineBuilder(192)
                 .append(nationKey).append('|')
                 .append(name).append('|')
                 .append(regionKey).append('|')
                 .append(comment).append('|')
+                .toSlice();
+    }
+
+    @Override
+    public String toString()
+    {
+        return toStringHelper(this)
+                .add("rowNumber", rowNumber)
+                .add("nationKey", nationKey)
+                .add("name", name.toStringUtf8())
+                .add("regionKey", regionKey)
+                .add("comment", comment.toStringUtf8())
                 .toString();
     }
 }

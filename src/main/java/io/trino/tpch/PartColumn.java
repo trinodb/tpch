@@ -13,6 +13,8 @@
  */
 package io.trino.tpch;
 
+import io.airlift.slice.Slice;
+
 import static io.trino.tpch.TpchColumnTypes.DOUBLE;
 import static io.trino.tpch.TpchColumnTypes.IDENTIFIER;
 import static io.trino.tpch.TpchColumnTypes.INTEGER;
@@ -31,7 +33,7 @@ public enum PartColumn
 
     NAME("p_name", varchar(55)) {
         @Override
-        public String getString(Part part)
+        public Slice getSlice(Part part)
         {
             return part.name();
         }
@@ -39,7 +41,7 @@ public enum PartColumn
 
     MANUFACTURER("p_mfgr", varchar(25)) {
         @Override
-        public String getString(Part part)
+        public Slice getSlice(Part part)
         {
             return part.manufacturer();
         }
@@ -47,7 +49,7 @@ public enum PartColumn
 
     BRAND("p_brand", varchar(10)) {
         @Override
-        public String getString(Part part)
+        public Slice getSlice(Part part)
         {
             return part.brand();
         }
@@ -55,7 +57,7 @@ public enum PartColumn
 
     TYPE("p_type", varchar(25)) {
         @Override
-        public String getString(Part part)
+        public Slice getSlice(Part part)
         {
             return part.type();
         }
@@ -71,7 +73,7 @@ public enum PartColumn
 
     CONTAINER("p_container", varchar(10)) {
         @Override
-        public String getString(Part part)
+        public Slice getSlice(Part part)
         {
             return part.container();
         }
@@ -93,7 +95,7 @@ public enum PartColumn
 
     COMMENT("p_comment", varchar(23)) {
         @Override
-        public String getString(Part part)
+        public Slice getSlice(Part part)
         {
             return part.comment();
         }
@@ -139,7 +141,7 @@ public enum PartColumn
     }
 
     @Override
-    public String getString(Part part)
+    public Slice getSlice(Part part)
     {
         throw new UnsupportedOperationException();
     }

@@ -13,6 +13,8 @@
  */
 package io.trino.tpch;
 
+import io.airlift.slice.Slice;
+
 import static io.trino.tpch.TpchColumnTypes.DOUBLE;
 import static io.trino.tpch.TpchColumnTypes.IDENTIFIER;
 import static io.trino.tpch.TpchColumnTypes.varchar;
@@ -30,7 +32,7 @@ public enum SupplierColumn
 
     NAME("s_name", varchar(25)) {
         @Override
-        public String getString(Supplier supplier)
+        public Slice getSlice(Supplier supplier)
         {
             return supplier.name();
         }
@@ -38,7 +40,7 @@ public enum SupplierColumn
 
     ADDRESS("s_address", varchar(40)) {
         @Override
-        public String getString(Supplier supplier)
+        public Slice getSlice(Supplier supplier)
         {
             return supplier.address();
         }
@@ -54,7 +56,7 @@ public enum SupplierColumn
 
     PHONE("s_phone", varchar(15)) {
         @Override
-        public String getString(Supplier supplier)
+        public Slice getSlice(Supplier supplier)
         {
             return supplier.phone();
         }
@@ -76,7 +78,7 @@ public enum SupplierColumn
 
     COMMENT("s_comment", varchar(101)) {
         @Override
-        public String getString(Supplier supplier)
+        public Slice getSlice(Supplier supplier)
         {
             return supplier.comment();
         }
@@ -122,7 +124,7 @@ public enum SupplierColumn
     }
 
     @Override
-    public String getString(Supplier supplier)
+    public Slice getSlice(Supplier supplier)
     {
         throw new UnsupportedOperationException();
     }

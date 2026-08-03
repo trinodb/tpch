@@ -13,16 +13,21 @@
  */
 package io.trino.tpch;
 
+import com.google.common.base.Splitter;
+import io.airlift.slice.Slices;
 import org.testng.annotations.Test;
 
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
+import static io.trino.tpch.GenerateUtils.formatDate;
+import static io.trino.tpch.GenerateUtils.formatMoney;
 import static java.lang.String.format;
 import static java.util.Arrays.asList;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertFalse;
+import static org.testng.Assert.assertThrows;
 import static org.testng.Assert.assertTrue;
 
 public class TestTpchColumn
@@ -42,6 +47,87 @@ public class TestTpchColumn
     {
         assertFalse(hasValidColumnPrefix("order"));
         assertFalse(hasValidColumnPrefix("z_order"));
+    }
+
+    @Test
+    public void testColumnValuesMatchToLine()
+    {
+        for (TpchTable<?> table : TpchTable.getTables()) {
+            assertTableColumnValuesMatchToLine(table);
+        }
+    }
+
+    private static <E extends TpchEntity> void assertTableColumnValuesMatchToLine(TpchTable<E> table)
+    {
+        List<TpchColumn<E>> columns = table.getColumns();
+        int rowCount = 0;
+        for (E entity : table.createGenerator(0.01, 1, 1)) {
+            List<String> fields = Splitter.on('|').splitToList(entity.toLine().toStringUtf8());
+            assertEquals(fields.size(), columns.size() + 1);
+            assertEquals(fields.getLast(), "");
+
+            for (int i = 0; i < columns.size(); i++) {
+                TpchColumn<E> column = columns.get(i);
+                String expected = fields.get(i);
+                switch (column.getType().getBase()) {
+                    case IDENTIFIER -> assertEquals(Long.toString(column.getIdentifier(entity)), expected,
+                            format("%s.%s", table.getTableName(), column.getColumnName()));
+                    case INTEGER -> assertEquals(Integer.toString(column.getInteger(entity)), expected,
+                            format("%s.%s", table.getTableName(), column.getColumnName()));
+                    case DOUBLE -> {
+                        assertEquals(column.getDouble(entity), Double.parseDouble(expected),
+                                format("%s.%s (double)", table.getTableName(), column.getColumnName()));
+                        String formatted = column == LineItemColumn.QUANTITY
+                                ? Long.toString(column.getIdentifier(entity) / 100)
+                                : formatMoney(column.getIdentifier(entity));
+                        assertEquals(formatted, expected,
+                                format("%s.%s (cents)", table.getTableName(), column.getColumnName()));
+                    }
+                    case DATE -> {
+                        assertEquals(formatDate(column.getDate(entity)).toStringUtf8(), expected,
+                                format("%s.%s (date)", table.getTableName(), column.getColumnName()));
+                        assertEquals(column.getSlice(entity).toStringUtf8(), expected,
+                                format("%s.%s (slice)", table.getTableName(), column.getColumnName()));
+                    }
+                    case VARCHAR -> assertEquals(column.getSlice(entity).toStringUtf8(), expected,
+                            format("%s.%s", table.getTableName(), column.getColumnName()));
+                }
+            }
+
+            if (++rowCount >= 100) {
+                break;
+            }
+        }
+        assertTrue(rowCount > 0);
+    }
+
+    @Test
+    public void testLineBuilderLongMinValue()
+    {
+        assertEquals(new LineBuilder(16).append(Long.MIN_VALUE).toSlice().toStringUtf8(), Long.toString(Long.MIN_VALUE));
+    }
+
+    @Test
+    public void testRandomStringSequenceZeroCount()
+    {
+        RandomStringSequence sequence = new RandomStringSequence(1, 0, Distributions.getDefaultDistributions().getPartColors());
+        assertEquals(sequence.nextValue().toStringUtf8(), "");
+    }
+
+    @Test
+    public void testOrderRejectsNonAsciiStatus()
+    {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Order(1, 1, 1, '\u00E9', 0, 0, Slices.EMPTY_SLICE, Slices.EMPTY_SLICE, 0, Slices.EMPTY_SLICE));
+    }
+
+    @Test
+    public void testEntityToStringRendersUtf8()
+    {
+        Region region = new Region(1, 0, Slices.utf8Slice("AFRICA"), Slices.utf8Slice("comment"));
+        assertTrue(region.toString().contains("name=AFRICA"));
+        assertTrue(region.toString().contains("comment=comment"));
+        assertFalse(region.toString().contains("Slice{"));
     }
 
     private boolean hasValidColumnPrefix(String columnName)

@@ -14,13 +14,15 @@
 package io.trino.tpch;
 
 import com.google.common.collect.AbstractIterator;
+import io.airlift.slice.Slice;
+import io.airlift.slice.Slices;
 
 import java.util.Iterator;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static io.trino.tpch.GenerateUtils.calculateRowCount;
 import static io.trino.tpch.GenerateUtils.calculateStartIndex;
-import static io.trino.tpch.StringUtils.padWithZeros;
+import static io.trino.tpch.StringUtils.keyedName;
 import static java.util.Objects.requireNonNull;
 
 public class SupplierGenerator
@@ -39,6 +41,10 @@ public class SupplierGenerator
     public static final int BBB_COMMENT_LENGTH = BBB_BASE_TEXT.length() + BBB_COMPLAINT_TEXT.length();
     public static final int BBB_COMMENTS_PER_SCALE_BASE = 10;
     public static final int BBB_COMPLAINT_PERCENT = 50;
+
+    private static final Slice BBB_BASE_TEXT_SLICE = Slices.utf8Slice(BBB_BASE_TEXT);
+    private static final Slice BBB_COMPLAINT_TEXT_SLICE = Slices.utf8Slice(BBB_COMPLAINT_TEXT);
+    private static final Slice BBB_RECOMMEND_TEXT_SLICE = Slices.utf8Slice(BBB_RECOMMEND_TEXT);
 
     private final double scaleFactor;
     private final int part;
@@ -139,43 +145,41 @@ public class SupplierGenerator
 
         private Supplier makeSupplier(long supplierKey)
         {
-            String comment = commentRandom.nextValue();
+            Slice comment = commentRandom.nextValue();
 
             // Add supplier complaints or commendation to the comment
             int bbbCommentRandomValue = bbbCommentRandom.nextValue();
             if (bbbCommentRandomValue <= BBB_COMMENTS_PER_SCALE_BASE) {
-                StringBuilder buffer = new StringBuilder(comment);
+                // copy the comment out of the shared text pool before modifying it
+                Slice buffer = comment.copy();
 
                 // select random place for BBB comment
                 int noise = bbbJunkRandom.nextInt(0, (comment.length() - BBB_COMMENT_LENGTH));
                 int offset = bbbOffsetRandom.nextInt(0, (comment.length() - (BBB_COMMENT_LENGTH + noise)));
 
                 // select complaint or recommendation
-                String type;
+                Slice type;
                 if (bbbTypeRandom.nextValue() < BBB_COMPLAINT_PERCENT) {
-                    type = BBB_COMPLAINT_TEXT;
+                    type = BBB_COMPLAINT_TEXT_SLICE;
                 }
                 else {
-                    type = BBB_RECOMMEND_TEXT;
+                    type = BBB_RECOMMEND_TEXT_SLICE;
                 }
 
                 // write base text (e.g., "Customer ")
-                buffer.replace(offset, offset + BBB_BASE_TEXT.length(), BBB_BASE_TEXT);
+                buffer.setBytes(offset, BBB_BASE_TEXT_SLICE);
 
                 // write complaint or commendation text (e.g., "Complaints" or "Recommends")
-                buffer.replace(
-                        BBB_BASE_TEXT.length() + offset + noise,
-                        BBB_BASE_TEXT.length() + offset + noise + type.length(),
-                        type);
+                buffer.setBytes(BBB_BASE_TEXT_SLICE.length() + offset + noise, type);
 
-                comment = buffer.toString();
+                comment = buffer;
             }
 
             long nationKey = nationKeyRandom.nextValue();
 
             return new Supplier(supplierKey,
                     supplierKey,
-                    "Supplier#" + padWithZeros(supplierKey, 9),
+                    keyedName("Supplier#", supplierKey, 9),
                     addressRandom.nextValue(),
                     nationKey,
                     phoneRandom.nextValue(nationKey),

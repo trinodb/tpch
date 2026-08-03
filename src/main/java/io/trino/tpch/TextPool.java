@@ -15,6 +15,8 @@ package io.trino.tpch;
 
 import com.google.common.base.Stopwatch;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
+import io.airlift.slice.Slice;
+import io.airlift.slice.Slices;
 
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -24,7 +26,6 @@ import java.util.logging.Logger;
 import static com.google.common.base.Preconditions.checkState;
 import static io.trino.tpch.Distributions.getDefaultDistributions;
 import static java.lang.String.format;
-import static java.nio.charset.StandardCharsets.US_ASCII;
 import static java.util.Objects.requireNonNull;
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 
@@ -56,8 +57,7 @@ public class TextPool
         return pool;
     }
 
-    private final byte[] textPool;
-    private final int textPoolSize;
+    private final Slice textPool;
 
     public TextPool(int size, Distributions distributions)
     {
@@ -78,21 +78,20 @@ public class TextPool
             monitor.updateProgress(Math.min(1.0 * output.getLength() / size, 1.0));
         }
         output.erase(output.getLength() - size);
-        textPool = output.getBytes();
-        textPoolSize = output.getLength();
+        textPool = Slices.wrappedBuffer(output.getBytes(), 0, output.getLength());
     }
 
     public int size()
     {
-        return textPoolSize;
+        return textPool.length();
     }
 
-    public String getText(int begin, int end)
+    public Slice getText(int begin, int end)
     {
-        if (end > textPoolSize) {
-            throw new IndexOutOfBoundsException(format("Index %d is beyond end of text pool (size = %d)", end, textPoolSize));
+        if (end > textPool.length()) {
+            throw new IndexOutOfBoundsException(format("Index %d is beyond end of text pool (size = %d)", end, textPool.length()));
         }
-        return new String(textPool, begin, end - begin, US_ASCII);
+        return textPool.slice(begin, end - begin);
     }
 
     private static void generateSentence(Distributions distributions, ByteArrayBuilder builder, RandomInt random)

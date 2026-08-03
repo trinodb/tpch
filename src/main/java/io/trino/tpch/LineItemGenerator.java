@@ -14,6 +14,8 @@
 package io.trino.tpch;
 
 import com.google.common.collect.AbstractIterator;
+import io.airlift.slice.Slice;
+import io.airlift.slice.Slices;
 
 import java.util.Iterator;
 import java.util.function.Supplier;
@@ -50,6 +52,10 @@ public class LineItemGenerator
     static final int ITEM_SHIP_DAYS = SHIP_DATE_MAX + RECEIPT_DATE_MAX;
 
     private static final int COMMENT_AVERAGE_LENGTH = 27;
+
+    private static final Slice RETURN_FLAG_NONE = Slices.utf8Slice("N");
+    private static final Slice STATUS_FULFILLED = Slices.utf8Slice("F");
+    private static final Slice STATUS_OPEN = Slices.utf8Slice("O");
 
     private final double scaleFactor;
     private final int part;
@@ -228,25 +234,25 @@ public class LineItemGenerator
             int receiptDate = receiptDateRandom.nextValue();
             receiptDate += shipDate;
 
-            String returnedFlag;
+            Slice returnedFlag;
             if (GenerateUtils.isInPast(receiptDate)) {
                 returnedFlag = returnedFlagRandom.nextValue();
             }
             else {
-                returnedFlag = "N";
+                returnedFlag = RETURN_FLAG_NONE;
             }
 
-            String status;
+            Slice status;
             if (GenerateUtils.isInPast(shipDate)) {
-                status = "F";
+                status = STATUS_FULFILLED;
             }
             else {
-                status = "O";
+                status = STATUS_OPEN;
             }
 
-            String shipInstructions = shipInstructionsRandom.nextValue();
-            String shipMode = shipModeRandom.nextValue();
-            String comment = commentRandom.nextValue();
+            Slice shipInstructions = shipInstructionsRandom.nextValue();
+            Slice shipMode = shipModeRandom.nextValue();
+            Slice comment = commentRandom.nextValue();
 
             return new LineItem(orderIndex,
                     orderKey,

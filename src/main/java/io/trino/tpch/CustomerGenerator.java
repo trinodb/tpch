@@ -21,7 +21,7 @@ import java.util.function.Supplier;
 import static com.google.common.base.Preconditions.checkArgument;
 import static io.trino.tpch.GenerateUtils.calculateRowCount;
 import static io.trino.tpch.GenerateUtils.calculateStartIndex;
-import static io.trino.tpch.StringUtils.padWithZeros;
+import static io.trino.tpch.StringUtils.keyedName;
 import static java.util.Objects.requireNonNull;
 
 public class CustomerGenerator
@@ -128,7 +128,7 @@ public class CustomerGenerator
 
             return new Customer(customerKey,
                     customerKey,
-                    "Customer#" + padWithZeros(customerKey, 9),
+                    keyedName("Customer#", customerKey, 9),
                     addressRandom.nextValue(),
                     nationKey,
                     phoneRandom.nextValue(nationKey),
