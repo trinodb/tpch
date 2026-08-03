@@ -13,8 +13,7 @@
  */
 package io.trino.tpch;
 
-import static io.trino.tpch.GenerateUtils.formatMoney;
-import static io.trino.tpch.StringUtils.buildLine;
+import static io.trino.tpch.GenerateUtils.appendMoney;
 import static java.util.Objects.requireNonNull;
 
 public record PartSupplier(
@@ -39,6 +38,13 @@ public record PartSupplier(
     @Override
     public String toLine()
     {
-        return buildLine(partKey, supplierKey, availableQuantity, formatMoney(supplyCostInCents), comment);
+        StringBuilder builder = new StringBuilder(256)
+                .append(partKey).append('|')
+                .append(supplierKey).append('|')
+                .append(availableQuantity).append('|');
+        appendMoney(builder, supplyCostInCents).append('|');
+        return builder
+                .append(comment).append('|')
+                .toString();
     }
 }

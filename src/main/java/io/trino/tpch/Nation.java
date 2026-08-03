@@ -13,7 +13,6 @@
  */
 package io.trino.tpch;
 
-import static io.trino.tpch.StringUtils.buildLine;
 import static java.util.Objects.requireNonNull;
 
 public record Nation(
@@ -33,6 +32,11 @@ public record Nation(
     @Override
     public String toLine()
     {
-        return buildLine(nationKey, name, regionKey, comment);
+        return new StringBuilder(192)
+                .append(nationKey).append('|')
+                .append(name).append('|')
+                .append(regionKey).append('|')
+                .append(comment).append('|')
+                .toString();
     }
 }
