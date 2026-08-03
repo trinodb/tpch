@@ -13,8 +13,6 @@
  */
 package io.trino.tpch;
 
-import static io.trino.tpch.StringUtils.padWithZeros;
-
 public class RandomPhoneNumber
         extends AbstractRandomInt
 {
@@ -33,9 +31,24 @@ public class RandomPhoneNumber
 
     public String nextValue(long nationKey)
     {
-        return padWithZeros(10 + (nationKey % NATIONS_MAX), 2) + '-' +
-                padWithZeros(nextInt(100, 999), 3) + '-' +
-                padWithZeros(nextInt(100, 999), 3) + '-' +
-                padWithZeros(nextInt(1000, 9999), 4);
+        // all segments are always at their full width, so the number can be
+        // written directly into a fixed-size buffer
+        char[] buffer = new char[15];
+        writeDigits(buffer, 0, 2, (int) (10 + (nationKey % NATIONS_MAX)));
+        buffer[2] = '-';
+        writeDigits(buffer, 3, 3, nextInt(100, 999));
+        buffer[6] = '-';
+        writeDigits(buffer, 7, 3, nextInt(100, 999));
+        buffer[10] = '-';
+        writeDigits(buffer, 11, 4, nextInt(1000, 9999));
+        return new String(buffer);
+    }
+
+    private static void writeDigits(char[] buffer, int offset, int length, int value)
+    {
+        for (int i = offset + length - 1; i >= offset; i--) {
+            buffer[i] = (char) ('0' + (value % 10));
+            value /= 10;
+        }
     }
 }
